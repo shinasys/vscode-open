@@ -40,18 +40,18 @@ if (typeof document !== 'undefined') {
   var url = toVscodeUrl(location.hash);
   var msg = document.getElementById('msg');
   if (url) {
-    msg.textContent = 'VS Code를 여는 중입니다. 브라우저가 물으면 허용을 누르세요. 열리지 않으면 아래 단추를 누르세요. VS Code가 앞으로 나오면 이 탭은 10초쯤 뒤 스스로 닫힙니다.';
+    msg.textContent = 'VS Code를 여는 중입니다. 브라우저가 물으면 허용을 누르세요. 열리지 않으면 아래 단추를 누르세요. VS Code가 앞으로 나오면 이 탭은 3초쯤 뒤 스스로 닫힙니다.';
     document.getElementById('target').appendChild(document.createElement('code')).textContent = url;
     var a = document.getElementById('open');
     a.href = url;
     a.hidden = false;
     location.href = url;
-    // VS Code가 앞으로 나와 이 창이 10초 동안 계속 포커스를 잃고 있으면 탭을 닫는다.
+    // VS Code가 앞으로 나와 이 창이 3초 동안 계속 포커스를 잃고 있으면 탭을 닫는다.
     // 브라우저의 허용 창이 떠 있을 때도 포커스가 없을 수 있어 바로 닫지 않고 기다린다.
     var away = 0;
     var timer = setInterval(function () {
       away = document.hasFocus() ? 0 : away + 1;
-      if (away < 10) return;
+      if (away < 3) return;
       clearInterval(timer);
       window.close();
       // 브라우저가 닫기를 막으면 여기까지 온다.
