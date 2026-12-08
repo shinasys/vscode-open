@@ -21,6 +21,7 @@
   사용법: 이 페이지 주소 뒤에 <code>#wsl/&lt;배포판&gt;/&lt;경로&gt;</code> 또는 <code>#win/&lt;드라이브&gt;:/&lt;경로&gt;</code>를 붙입니다.<br>
   예: <code>#wsl/Ubuntu-22.04/home/user/project</code>, <code>#win/D:/work/app.code-workspace</code><br>
   경로는 # 뒤에 있어 서버로 전송되지 않습니다. 새 VS Code 창으로 엽니다.
+  쓰던 창에서 열려면(파일 하나를 열 때) <code>#wsl-here/…</code>, <code>#win-here/…</code>를 씁니다.
 </p>
 <script>
 // "#wsl/<distro>/<path>" 또는 "#win/<drive>:/<path>"를 vscode:// 주소로 바꾼다.
@@ -30,11 +31,17 @@ function toVscodeUrl(hash) {
   var t;
   try { t = decodeURIComponent(raw); } catch (e) { return null; }
   if (/[\u0000-\u001f?#\\]/.test(t)) return null;
-  var m = /^wsl\/([A-Za-z0-9._-]+)(\/.+)$/.exec(t);
-  if (m) return 'vscode://vscode-remote/wsl+' + m[1] + encodeURI(m[2]) + '?windowId=_blank';
-  m = /^win\/([A-Za-z]:\/.+)$/.exec(t);
-  if (m) return 'vscode://file/' + encodeURI(m[1]) + '?windowId=_blank';
-  return null;
+  // "wsl", "win"은 새 창으로, "wsl-here", "win-here"는 쓰던 창에서 연다.
+  var m = /^(wsl|win)(-here)?\/(.+)$/.exec(t);
+  if (!m) return null;
+  var tail = m[2] ? '' : '?windowId=_blank';
+  var p;
+  if (m[1] === 'wsl') {
+    p = /^([A-Za-z0-9._-]+)(\/.+)$/.exec(m[3]);
+    return p ? 'vscode://vscode-remote/wsl+' + p[1] + encodeURI(p[2]) + tail : null;
+  }
+  p = /^[A-Za-z]:\/.+$/.exec(m[3]);
+  return p ? 'vscode://file/' + encodeURI(p[0]) + tail : null;
 }
 if (typeof document !== 'undefined') {
   var url = toVscodeUrl(location.hash);
